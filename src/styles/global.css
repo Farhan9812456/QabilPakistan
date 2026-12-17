@@ -1,0 +1,441 @@
+/* Qabil website styles.
+   The theme is the variables below. These are the only colours on the site. */
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/inter.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* All Urdu letters. Only the Urdu pages download this file. */
+@font-face {
+  font-family: 'Noto Nastaliq Urdu';
+  src: url('../assets/fonts/nastaliq-urdu.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Only the letters in قابل and اردو, for the English pages. */
+@font-face {
+  font-family: 'Nastaliq Two Words';
+  src: url('../assets/fonts/nastaliq-two-words.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --blue: #1d4099;
+  --lavender: #e3e6fb;
+  --white: #ffffff;
+  --soft: #f5f6fb;
+  --text: #151c33;
+  --text-2: #6b7280;
+  --card-border: #e8eaf2;
+  --input-border: #e2e5ec;
+  --green: #067647;
+  --green-soft: #ecfdf3;
+
+  --radius-button: 12px;
+  --radius-card: 16px;
+  --radius-feature: 20px;
+  --shadow: 0 1px 2px rgb(21 28 51 / 4%), 0 6px 20px rgb(21 28 51 / 4%);
+
+  --font-latin: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', serif;
+  --font: var(--font-latin);
+
+  --lh-body: 1.6;
+  --lh-heading: 1.15;
+  --tracking: -0.022em;
+
+  --h1: clamp(2.5rem, 1.5rem + 4.4vw, 4.25rem);
+  --h2: clamp(1.75rem, 1.25rem + 2.2vw, 2.625rem);
+  --h3: 1.1875rem;
+
+  --section: clamp(4rem, 2.5rem + 6vw, 7rem);
+  --header-height: 76px;
+}
+
+/* Nastaliq is tall and its letters join: more line height, no letter spacing. */
+:root:lang(ur) {
+  --font: 'Inter', var(--font-urdu);
+  --lh-body: 2.1;
+  --lh-heading: 1.95;
+  --tracking: 0;
+  --h1: clamp(2.125rem, 1.4rem + 3vw, 3.375rem);
+  --h2: clamp(1.5rem, 1.2rem + 1.5vw, 2.125rem);
+  --h3: 1.125rem;
+}
+
+/* ---- Base --------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+  scroll-padding-top: calc(var(--header-height) + 8px);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: var(--lh-heading);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2 {
+  font-weight: 700;
+  letter-spacing: var(--tracking);
+}
+
+h1 {
+  font-size: var(--h1);
+}
+
+h2 {
+  font-size: var(--h2);
+}
+
+h3 {
+  font-size: var(--h3);
+  font-weight: 600;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--blue);
+  text-underline-offset: 0.25em;
+}
+
+img,
+svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* English words and area codes inside Urdu text, and the other way round. */
+:root:lang(en) [lang='ur'] {
+  font-family: 'Nastaliq Two Words', var(--font-urdu);
+  line-height: 1.95;
+  letter-spacing: 0;
+}
+
+:root:lang(ur) [lang='en'] {
+  font-family: var(--font-latin);
+  line-height: 1.6;
+}
+
+/* ---- Layout ------------------------------------------------------------- */
+
+.container {
+  width: 100%;
+  max-width: 1176px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+.section {
+  padding-block: var(--section);
+}
+
+/* Grey text is a little too light on this background, so use the main colour. */
+.section--soft {
+  background: var(--soft);
+}
+
+.section--lavender {
+  background: var(--lavender);
+}
+
+.section--blue {
+  background: var(--blue);
+  color: var(--white);
+}
+
+.section--blue :focus-visible {
+  outline-color: var(--white);
+}
+
+.section-head {
+  display: grid;
+  gap: 12px;
+  max-width: 40rem;
+  margin-block-end: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+.section-head p {
+  font-size: 1.125rem;
+}
+
+.muted {
+  color: var(--text-2);
+}
+
+.section--soft .section-head .muted {
+  color: var(--text);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  z-index: 20;
+  padding: 12px 20px;
+  border-radius: var(--radius-button);
+  background: var(--blue);
+  color: var(--white);
+  font-weight: 600;
+}
+
+.skip-link:not(:focus) {
+  transform: translateY(-200%);
+}
+
+/* ---- Buttons ------------------------------------------------------------ */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 4px 22px;
+  border: 1px solid var(--blue);
+  border-radius: var(--radius-button);
+  background: var(--blue);
+  color: var(--white);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.button:lang(ur) {
+  line-height: 1.95;
+  padding-block: 2px 0;
+}
+
+.button--outline {
+  border-color: var(--input-border);
+  background: var(--white);
+  color: var(--blue);
+}
+
+.button--white {
+  border-color: var(--white);
+  background: var(--white);
+  color: var(--blue);
+}
+
+/* Only for a mouse: on touch screens a hover colour stays on after a tap. */
+@media (hover: hover) {
+  .button:hover {
+    border-color: var(--text);
+    background: var(--text);
+  }
+
+  .button--outline:hover,
+  .button--white:hover {
+    border-color: var(--lavender);
+    background: var(--lavender);
+    color: var(--text);
+  }
+}
+
+.button--icon {
+  width: 52px;
+  padding: 0;
+}
+
+.button[aria-disabled='true'] {
+  cursor: progress;
+}
+
+/* ---- Cards, tiles and pills --------------------------------------------- */
+
+.card {
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.card--feature {
+  border-radius: var(--radius-feature);
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--lavender);
+  color: var(--blue);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--lavender);
+  color: var(--text);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.pill:lang(ur):not([lang='en']) {
+  line-height: 1.95;
+  padding-block: 3px;
+}
+
+.pill--green {
+  background: var(--green-soft);
+  color: var(--green);
+  font-weight: 600;
+}
+
+/* Arrows point the other way in right-to-left pages. */
+[dir='rtl'] .flip {
+  transform: scaleX(-1);
+}
+
+/* ---- Motion ------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .appear {
+    animation: appear 0.25s ease-out;
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+  }
+}
+
+/* ---- Text pages: privacy, terms, delete account ------------------------- */
+
+.reading {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+  padding-block: clamp(2.5rem, 1.5rem + 3vw, 4.5rem) var(--section);
+}
+
+.reading h1 {
+  font-size: var(--h2);
+}
+
+.reading h2 {
+  font-size: 1.375rem;
+}
+
+.reading section {
+  display: grid;
+  gap: 12px;
+  margin-block-start: 20px;
+}

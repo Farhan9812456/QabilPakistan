@@ -1,0 +1,58 @@
+---
+import { pathFor, texts, type Lang, type PageId } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  page?: PageId;
+}
+
+const { lang, page } = Astro.props;
+const options = [
+  { code: 'en', name: 'English' },
+  { code: 'ur', name: 'اردو' },
+] as const;
+---
+
+<nav class="language" aria-label={texts[lang].nav.language}>
+  {
+    options.map(({ code, name }) => (
+      <a
+        href={pathFor(code, page)}
+        lang={code}
+        hreflang={code}
+        aria-current={code === lang ? 'true' : undefined}
+      >
+        {name}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .language {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  a {
+    display: grid;
+    place-items: center;
+    min-width: 48px;
+    height: 44px;
+    padding-inline: 12px;
+    border-radius: 999px;
+    color: var(--text);
+    font-size: 0.9375rem;
+    text-decoration: none;
+    transition: background-color 0.15s;
+  }
+
+  a:hover {
+    background: var(--soft);
+  }
+
+  a[aria-current] {
+    background: var(--lavender);
+    font-weight: 600;
+  }
+</style>

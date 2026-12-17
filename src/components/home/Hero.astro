@@ -1,0 +1,68 @@
+---
+import Phone from '../Phone.astro';
+import StoreButtons from '../StoreButtons.astro';
+import homeEn from '../../assets/screens/customer-home-en.png';
+import homeUr from '../../assets/screens/customer-home-ur.png';
+import { texts, type Lang } from '../../lib/i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = texts[lang].hero;
+---
+
+<section class="hero">
+  <div class="container hero__grid">
+    <div class="hero__text">
+      <h1>{t.title.map((line) => <span>{line} </span>)}</h1>
+      <p>{t.text}</p>
+      <StoreButtons lang={lang} />
+    </div>
+    <div class="muted">
+      <Phone
+        lang={lang}
+        image={lang === 'ur' ? homeUr : homeEn}
+        alt={t.imageAlt}
+        width={304}
+        stage
+        eager
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(2.5rem, 1.5rem + 3vw, 4rem) var(--section);
+  }
+
+  .hero__grid {
+    display: grid;
+    gap: 40px;
+  }
+
+  .hero__text {
+    display: grid;
+    gap: 20px;
+    align-content: center;
+  }
+
+  h1 span {
+    display: block;
+  }
+
+  p {
+    max-width: 34rem;
+    margin-block-end: 8px;
+    font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+  }
+
+  @media (min-width: 900px) {
+    .hero__grid {
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 56px;
+    }
+
+    .hero__text {
+      gap: 24px;
+    }
+  }
+</style>

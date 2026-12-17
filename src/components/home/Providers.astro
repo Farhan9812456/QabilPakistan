@@ -1,0 +1,91 @@
+---
+import Icon from '../Icon.astro';
+import { texts, type Lang } from '../../lib/i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = texts[lang].providers;
+const icons = ['price', 'location', 'work', 'wallet'] as const;
+---
+
+<section class="section section--blue" id="providers">
+  <div class="container providers">
+    <div class="providers__text">
+      <h2>{t.title.map((line) => <span>{line} </span>)}</h2>
+      <p>{t.text}</p>
+      <a class="button button--white" href="#download">{t.button}</a>
+    </div>
+    <ul>
+      {
+        t.points.map((point, index) => (
+          <li>
+            <span class="tile">
+              <Icon name={icons[index]} size={26} />
+            </span>
+            {point}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .providers {
+    display: grid;
+    gap: 44px;
+    align-items: center;
+  }
+
+  .providers__text {
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+  }
+
+  h2 {
+    font-size: clamp(2.125rem, 1.4rem + 3vw, 3.5rem);
+  }
+
+  h2:lang(ur) {
+    font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  }
+
+  h2 span {
+    display: block;
+  }
+
+  .providers__text p {
+    max-width: 28rem;
+    margin-block-end: 10px;
+    font-size: 1.1875rem;
+  }
+
+  ul {
+    display: grid;
+    gap: 22px;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  li:lang(ur) {
+    line-height: 1.95;
+  }
+
+  @media (min-width: 900px) {
+    .providers {
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 64px;
+    }
+
+    ul {
+      gap: 30px;
+    }
+  }
+</style>

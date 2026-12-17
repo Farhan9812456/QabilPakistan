@@ -1,0 +1,101 @@
+---
+import Icon from '../Icon.astro';
+import { texts, type Lang } from '../../lib/i18n';
+import { availability } from '../../lib/site';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = texts[lang];
+---
+
+<section class="section section--soft" id="faq">
+  <div class="container faq">
+    <div class="section-head">
+      <h2>{t.faq.title}</h2>
+    </div>
+    <div class="faq__list">
+      {
+        t.faq.list.map(({ q, a }) => (
+          <details class="card">
+            <summary>
+              <h3>{q}</h3>
+              <Icon name="chevron" class="chevron" />
+            </summary>
+            <p class="appear">{a || t.availability[availability]}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq__list {
+    display: grid;
+    gap: 12px;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px;
+    border-radius: var(--radius-card);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary:lang(ur) {
+    padding-block: 11px;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  h3 {
+    text-wrap: wrap;
+    line-height: 1.4;
+  }
+
+  h3:lang(ur) {
+    line-height: 1.95;
+  }
+
+  summary:hover h3 {
+    color: var(--blue);
+  }
+
+  summary :global(.chevron) {
+    color: var(--blue);
+    transition: transform 0.2s;
+  }
+
+  details[open] :global(.chevron) {
+    transform: rotate(180deg);
+  }
+
+  details p {
+    max-width: 38rem;
+    padding: 0 20px 22px;
+  }
+
+  @media (min-width: 900px) {
+    .faq {
+      display: grid;
+      grid-template-columns: 0.7fr 1.3fr;
+      gap: 56px;
+      align-items: start;
+    }
+
+    .section-head {
+      position: sticky;
+      inset-block-start: calc(var(--header-height) + 32px);
+    }
+
+    summary,
+    details p {
+      padding-inline: 26px;
+    }
+  }
+</style>

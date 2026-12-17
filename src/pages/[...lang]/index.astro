@@ -1,0 +1,35 @@
+---
+// The home page, in the order visitors see it. Builds / and /ur.
+import Areas from '../../components/home/Areas.astro';
+import Download from '../../components/home/Download.astro';
+import Faq from '../../components/home/Faq.astro';
+import Hero from '../../components/home/Hero.astro';
+import HowItWorks from '../../components/home/HowItWorks.astro';
+import ProblemFinder from '../../components/home/ProblemFinder.astro';
+import Providers from '../../components/home/Providers.astro';
+import Purpose from '../../components/home/Purpose.astro';
+import Safety from '../../components/home/Safety.astro';
+import Services from '../../components/home/Services.astro';
+import Base from '../../layouts/Base.astro';
+import { languagePaths, texts } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  return languagePaths;
+}
+
+const { lang } = Astro.props;
+const { title, description } = texts[lang].meta.home;
+---
+
+<Base lang={lang} page="" title={title} description={description}>
+  <Hero lang={lang} />
+  <ProblemFinder lang={lang} />
+  <Services lang={lang} />
+  <HowItWorks lang={lang} />
+  <Safety lang={lang} />
+  <Purpose lang={lang} />
+  <Providers lang={lang} />
+  <Areas lang={lang} />
+  <Faq lang={lang} />
+  <Download lang={lang} />
+</Base>

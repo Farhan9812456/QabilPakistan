@@ -1,0 +1,198 @@
+---
+// The "Launching soon" message. It opens from any store button whose link is
+// still empty in src/config.ts.
+import Icon from './Icon.astro';
+import { texts, type Lang } from '../lib/i18n';
+import { availability, notifyFormUrl } from '../lib/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = texts[Astro.props.lang].launch;
+---
+
+{
+  availability !== 'both' && (
+    <dialog id="launch-message" aria-labelledby="launch-title">
+      <div class="message">
+        <form method="dialog">
+          <button class="button button--outline button--icon">
+            <span class="visually-hidden">{t.closeLabel}</span>
+            <Icon name="close" />
+          </button>
+        </form>
+
+        <span class="tile">
+          <Icon name="notifications" />
+        </span>
+        <h2 id="launch-title">{t.title}</h2>
+        <p>{t.text}</p>
+
+        {notifyFormUrl && (
+          <form
+            class="notify"
+            action={notifyFormUrl}
+            method="post"
+            novalidate
+            data-notify
+            data-sending={t.sending}
+            data-success={t.success}
+            data-invalid={t.invalid}
+            data-error={t.error}
+          >
+            <p>{t.notifyText}</p>
+            <label for="notify-email">{t.emailLabel}</label>
+            <input
+              id="notify-email"
+              name="email"
+              type="email"
+              dir="ltr"
+              autocomplete="email"
+              required
+              aria-describedby="notify-status"
+            />
+            <button class="button">{t.submit}</button>
+          </form>
+        )}
+        {notifyFormUrl && <p id="notify-status" class="notify-status" role="status" />}
+
+        <form method="dialog">
+          <button class:list={['button', { 'button--outline': notifyFormUrl }]} autofocus>
+            {t.close}
+          </button>
+        </form>
+      </div>
+    </dialog>
+  )
+}
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#launch-message');
+
+  if (dialog) {
+    for (const button of document.querySelectorAll('[data-launch]')) {
+      button.addEventListener('click', () => {
+        if (!dialog.open) dialog.showModal();
+      });
+    }
+
+    // A tap outside the message closes it.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+
+  const form = document.querySelector<HTMLFormElement>('[data-notify]');
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const email = form.querySelector('input')!;
+    const submit = form.querySelector('button')!;
+    const status = document.querySelector('#notify-status')!;
+    if (submit.getAttribute('aria-disabled') === 'true') return;
+
+    const valid = email.validity.valid;
+    email.setAttribute('aria-invalid', String(!valid));
+    if (!valid) {
+      status.textContent = form.dataset.invalid!;
+      email.focus();
+      return;
+    }
+
+    status.textContent = form.dataset.sending!;
+    submit.setAttribute('aria-disabled', 'true');
+    try {
+      // Say thank you only when the form service confirms it got the email.
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+      });
+      const answer = await response.json().catch(() => ({}));
+      if (!response.ok || answer.ok === false || answer.success === false) throw new Error();
+      form.hidden = true;
+      status.textContent = form.dataset.success!;
+    } catch {
+      status.textContent = form.dataset.error!;
+    }
+    submit.removeAttribute('aria-disabled');
+  });
+</script>
+
+<style>
+  dialog {
+    width: min(440px, 100% - 32px);
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-feature);
+    background: var(--white);
+    color: var(--text);
+    box-shadow: 0 24px 64px rgb(21 28 51 / 20%);
+  }
+
+  dialog::backdrop {
+    background: rgb(21 28 51 / 55%);
+  }
+
+  .message {
+    position: relative;
+    display: grid;
+    gap: 14px;
+    padding: 28px;
+  }
+
+  .message > form:first-child {
+    position: absolute;
+    inset-block-start: 16px;
+    inset-inline-end: 16px;
+  }
+
+  .message > form:first-child .button {
+    border-color: transparent;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  .message > form:last-child {
+    margin-block-start: 8px;
+  }
+
+  .message > form:last-child .button,
+  .notify .button {
+    width: 100%;
+  }
+
+  .notify {
+    display: grid;
+    gap: 10px;
+    padding-block-start: 14px;
+    border-block-start: 1px solid var(--card-border);
+  }
+
+  label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+    height: 52px;
+    padding-inline: 16px;
+    border: 1px solid var(--input-border);
+    border-radius: var(--radius-button);
+    background: var(--white);
+    font-family: var(--font-latin);
+  }
+
+  .notify-status:empty {
+    display: none;
+  }
+
+  .notify-status {
+    font-weight: 600;
+  }
+</style>

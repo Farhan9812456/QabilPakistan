@@ -1,0 +1,10 @@
+---
+import LegalPage from '../../components/LegalPage.astro';
+import { languagePaths } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  return languagePaths;
+}
+---
+
+<LegalPage lang={Astro.props.lang} page="privacy" />

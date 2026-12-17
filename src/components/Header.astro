@@ -1,0 +1,201 @@
+---
+import Icon from './Icon.astro';
+import LanguageSwitch from './LanguageSwitch.astro';
+import Logo from './Logo.astro';
+import { pathFor, texts, type Lang, type PageId } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  page?: PageId;
+}
+
+const { lang, page } = Astro.props;
+const t = texts[lang];
+
+// On the home page the links only scroll; on other pages they go there first.
+const home = page === '' ? '' : pathFor(lang);
+const links = [
+  { href: `${home}#services`, text: t.nav.services },
+  { href: `${home}#how-it-works`, text: t.nav.how },
+  { href: `${home}#safety`, text: t.nav.safety },
+  { href: `${home}#providers`, text: t.nav.providers },
+  { href: `${home}#faq`, text: t.nav.faq },
+];
+---
+
+<header class="header">
+  <div class="container header__row">
+    <a class="header__logo" href={pathFor(lang)}>
+      <Logo />
+      <span class="visually-hidden">{t.nav.home}</span>
+    </a>
+
+    <nav class="header__links" aria-label={t.nav.label}>
+      {links.map((link) => <a href={link.href}>{link.text}</a>)}
+    </nav>
+
+    <div class="header__language"><LanguageSwitch lang={lang} page={page} /></div>
+
+    <a class="button header__cta" href={`${home}#download`}>{t.getApp}</a>
+
+    <details class="menu" data-menu>
+      <summary class="button button--outline button--icon">
+        <span class="visually-hidden">{t.nav.menu}</span>
+        <Icon name="menu" class="menu__open" />
+        <Icon name="close" class="menu__close" />
+      </summary>
+      <div class="menu__panel">
+        <nav class="container" aria-label={t.nav.label}>
+          {links.map((link) => <a href={link.href}>{link.text}</a>)}
+        </nav>
+        <div class="container menu__language"><LanguageSwitch lang={lang} page={page} /></div>
+      </div>
+    </details>
+  </div>
+</header>
+
+<script>
+  // The menu opens without JavaScript. This only closes it at the right time.
+  const menu = document.querySelector<HTMLDetailsElement>('[data-menu]')!;
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element;
+    if (menu.open && (!menu.contains(target) || target.closest('a'))) menu.open = false;
+  });
+
+  menu.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu.open) {
+      menu.open = false;
+      menu.querySelector('summary')!.focus();
+    }
+  });
+</script>
+
+<style>
+  .header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 10;
+    border-block-end: 1px solid var(--card-border);
+    background: var(--white);
+  }
+
+  .header__row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--header-height);
+  }
+
+  .header__logo {
+    display: flex;
+    margin-inline-end: auto;
+    border-radius: var(--radius-button);
+    text-decoration: none;
+  }
+
+  .header__links,
+  .header__language {
+    display: none;
+  }
+
+  .header__cta {
+    padding-inline: 16px;
+    white-space: nowrap;
+  }
+
+  /* The smallest phones. */
+  @media (max-width: 350px) {
+    .header__row {
+      gap: 4px;
+      padding-inline: 12px;
+    }
+
+    .header__cta {
+      padding-inline: 8px;
+    }
+  }
+
+  .menu summary {
+    list-style: none;
+  }
+
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .menu:not([open]) :global(.menu__close),
+  .menu[open] :global(.menu__open) {
+    display: none;
+  }
+
+  .menu__panel {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    max-height: calc(100dvh - var(--header-height));
+    padding-block: 8px 20px;
+    overflow-y: auto;
+    border-block: 1px solid var(--card-border);
+    background: var(--white);
+    box-shadow: 0 16px 32px rgb(21 28 51 / 8%);
+  }
+
+  .menu__panel nav.container {
+    display: grid;
+  }
+
+  .menu__panel nav.container a {
+    padding-block: 13px;
+    border-block-end: 1px solid var(--card-border);
+    color: var(--text);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+  }
+
+  .menu__panel nav.container a:lang(ur) {
+    padding-block: 8px;
+    line-height: 1.95;
+  }
+
+  .menu__language {
+    padding-block-start: 16px;
+  }
+
+  @media (min-width: 1040px) {
+    .header__links {
+      display: flex;
+      gap: 4px;
+    }
+
+    .header__links a {
+      padding: 10px 12px;
+      border-radius: var(--radius-button);
+      color: var(--text);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .header__links a:lang(ur) {
+      padding-block: 5px;
+      line-height: 1.95;
+    }
+
+    .header__links a:hover {
+      color: var(--blue);
+    }
+
+    .header__language {
+      display: block;
+      margin-inline: 12px;
+    }
+
+    .menu {
+      display: none;
+    }
+  }
+</style>

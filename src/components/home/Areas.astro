@@ -1,0 +1,99 @@
+---
+import Icon from '../Icon.astro';
+import { texts, type Lang } from '../../lib/i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = texts[lang].areas;
+const isSector = (area: string) => /^[A-Z]-\d+$/.test(area);
+---
+
+<section class="section" id="areas">
+  <div class="container areas">
+    <div>
+      <div class="section-head">
+        <h2>{t.title}</h2>
+        <p class="muted">{t.text}</p>
+      </div>
+    </div>
+    <div class="areas__places">
+      <ul class="areas__cities">
+        {
+          t.cities.map((city) => (
+            <li>
+              <span class="tile">
+                <Icon name="location" size={26} />
+              </span>
+              {city}
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="pills">
+        {
+          t.list.map((area) => (
+            <li class="pill" lang={isSector(area) ? 'en' : undefined}>
+              {area}
+            </li>
+          ))
+        }
+        <li class="areas__more">{t.more}</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .areas {
+    display: grid;
+  }
+
+  .areas__places {
+    display: grid;
+    gap: 28px;
+    align-content: start;
+  }
+
+  .areas__cities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 36px;
+    font-size: 1.375rem;
+    font-weight: 600;
+  }
+
+  .areas__cities li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .pills {
+    gap: 10px;
+    align-items: center;
+  }
+
+  .pill {
+    padding: 9px 18px;
+    font-size: 1rem;
+  }
+
+  .pill:lang(ur):not([lang='en']) {
+    padding-block: 5px;
+  }
+
+  .areas__more {
+    padding-inline: 6px;
+    color: var(--text-2);
+  }
+
+  @media (min-width: 900px) {
+    .areas {
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 56px;
+    }
+
+    .section-head {
+      margin-block-end: 0;
+    }
+  }
+</style>

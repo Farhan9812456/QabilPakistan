@@ -1,0 +1,82 @@
+---
+// The two store buttons, used everywhere on the site.
+//
+// To use the official store badges at launch, put the badge images in
+// src/assets and swap them in where <Icon> and the label are drawn below.
+// Every button on the site changes with it.
+import Icon from './Icon.astro';
+import { texts, type Lang } from '../lib/i18n';
+import { stores } from '../lib/site';
+
+interface Props {
+  lang: Lang;
+  large?: boolean;
+}
+
+const { lang, large = false } = Astro.props;
+const t = texts[lang].store;
+const buttons = [
+  { url: stores.play, icon: 'shop', soon: t.playSoon, live: t.playLive },
+  { url: stores.ios, icon: 'mobile', soon: t.iosSoon, live: t.iosLive },
+] as const;
+---
+
+<div class:list={['stores', { 'stores--large': large }]}>
+  {
+    buttons.map(({ url, icon, soon, live }) =>
+      url ? (
+        <a class="button" href={url} target="_blank" rel="noopener">
+          <Icon name={icon} />
+          <span>
+            {live} <span class="visually-hidden">{t.newTab}</span>
+          </span>
+        </a>
+      ) : (
+        <button
+          class="button"
+          type="button"
+          data-launch
+          command="show-modal"
+          commandfor="launch-message"
+        >
+          <Icon name={icon} />
+          <span>{soon}</span>
+        </button>
+      ),
+    )
+  }
+</div>
+
+<style>
+  .stores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .stores .button {
+    flex: 1 1 auto;
+    padding-inline: 18px;
+  }
+
+  .stores--large {
+    display: grid;
+  }
+
+  .stores--large .button {
+    min-height: 60px;
+    padding-inline: 10px;
+    font-size: 0.9375rem;
+  }
+
+  @media (min-width: 560px) {
+    .stores .button {
+      flex-grow: 0;
+    }
+
+    .stores--large .button {
+      padding-inline: 28px;
+      font-size: 1.0625rem;
+    }
+  }
+</style>

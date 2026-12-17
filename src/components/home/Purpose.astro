@@ -1,0 +1,49 @@
+---
+import { texts, type Lang } from '../../lib/i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = texts[lang].purpose;
+---
+
+<section class="section section--lavender" id="purpose">
+  <div class="container purpose">
+    <p class="purpose__word" lang="ur" dir="rtl">قابل</p>
+    <div class="purpose__text">
+      <h2>{t.title}</h2>
+      {t.text.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .purpose {
+    display: grid;
+    gap: 8px;
+    align-items: center;
+  }
+
+  p.purpose__word {
+    margin-block: -0.45em 0.12em;
+    font-size: clamp(6.5rem, 3rem + 13vw, 12.5rem);
+    font-weight: 600;
+    line-height: 2.1;
+    text-align: center;
+  }
+
+  .purpose__text {
+    display: grid;
+    gap: 18px;
+    max-width: 36rem;
+  }
+
+  .purpose__text p {
+    font-size: 1.1875rem;
+  }
+
+  @media (min-width: 800px) {
+    .purpose {
+      grid-template-columns: 1fr 1.1fr;
+      gap: 48px;
+    }
+  }
+</style>

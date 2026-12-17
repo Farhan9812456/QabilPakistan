@@ -1,0 +1,26 @@
+---
+// A clearly marked box for text that still has to be written.
+import { texts, type Lang } from '../lib/i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+---
+
+<div class="placeholder">
+  <span class="pill">{texts[lang].placeholderLabel}</span>
+  <slot />
+</div>
+
+<style>
+  .placeholder {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    padding: 18px 20px;
+    border: 2px dashed var(--blue);
+    border-radius: var(--radius-card);
+  }
+
+  .pill {
+    font-weight: 600;
+  }
+</style>

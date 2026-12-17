@@ -1,0 +1,348 @@
+---
+// "What do you need help with?" The matching runs in the visitor's browser.
+// The keywords are in src/lib/services.ts.
+import Icon from '../Icon.astro';
+import { texts, type Lang } from '../../lib/i18n';
+import { services } from '../../lib/services';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = texts[lang];
+---
+
+<section class="section section--soft" id="find">
+  <div class="container">
+    <div
+      class="card card--feature finder"
+      data-finder
+      data-idle={t.finder.idle}
+      data-many={t.finder.many}
+      data-none={t.finder.none}
+    >
+      <div class="finder__ask">
+        <h2>{t.finder.title}</h2>
+        <p>{t.finder.text}</p>
+
+        <form>
+          <label class="visually-hidden" for="problem">{t.finder.label}</label>
+          <Icon name="search" />
+          <input
+            id="problem"
+            type="text"
+            placeholder={t.finder.placeholder}
+            autocomplete="off"
+            enterkeyhint="search"
+            maxlength="120"
+          />
+          <button class="button button--icon">
+            <span class="visually-hidden">{t.finder.submit}</span>
+            <Icon name="arrow_forward" class="flip" />
+          </button>
+        </form>
+
+        <p class="finder__label" id="examples">{t.finder.examplesLabel}</p>
+        <ul class="pills" aria-labelledby="examples">
+          {
+            t.finder.examples.map((example) => (
+              <li>
+                <button class="example" type="button" aria-pressed="false">
+                  {example}
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="finder__answer" data-answer="idle">
+        <div class="finder__icons" aria-hidden="true">
+          {
+            services.map(({ icon }) => (
+              <span class="tile">
+                <Icon name={icon} size={26} />
+              </span>
+            ))
+          }
+        </div>
+        <p class="finder__status" role="status">{t.finder.idle}</p>
+        <ul class="finder__services">
+          {
+            services.map(({ id, icon }) => {
+              const service = t.services.list[id];
+              return (
+                <li class="appear" data-service={id} data-match={service.match} hidden>
+                  <span class="tile">
+                    <Icon name={icon} size={26} />
+                  </span>
+                  <div>
+                    <h3>{service.name}</h3>
+                    <p class="finder__short">{service.short}</p>
+                    <ul class="pills" aria-label={t.services.jobsLabel}>
+                      {service.jobs.map((job) => (
+                        <li class="pill">{job}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </li>
+              );
+            })
+          }
+        </ul>
+        <a class="button" href="#download" data-get-app hidden>{t.getApp}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { findServices } from '../../lib/match';
+  import { services } from '../../lib/services';
+
+  const finder = document.querySelector<HTMLElement>('[data-finder]')!;
+  const form = finder.querySelector('form')!;
+  const input = finder.querySelector('input')!;
+  const answer = finder.querySelector<HTMLElement>('[data-answer]')!;
+  const status = finder.querySelector('[role="status"]')!;
+  const getApp = finder.querySelector<HTMLElement>('[data-get-app]')!;
+  const rows = [...finder.querySelectorAll<HTMLElement>('[data-service]')];
+  const examples = [...finder.querySelectorAll<HTMLElement>('.example')];
+  let waiting: ReturnType<typeof setTimeout> | undefined;
+
+  function show(state: 'idle' | 'match' | 'none', ids: string[], message: string) {
+    answer.dataset.answer = state;
+    for (const row of rows) row.hidden = !ids.includes(row.dataset.service!);
+    getApp.hidden = state === 'idle';
+    if (status.textContent !== message) status.textContent = message;
+  }
+
+  function showNoMatch() {
+    show('none', services.map((service) => service.id), finder.dataset.none!);
+  }
+
+  function update(finished: boolean) {
+    clearTimeout(waiting);
+    const query = input.value.trim();
+    for (const example of examples) {
+      example.setAttribute('aria-pressed', String(example.textContent!.trim() === query));
+    }
+
+    if (!query) return show('idle', [], finder.dataset.idle!);
+
+    const ids = findServices(query, services);
+    if (ids.length === 1) {
+      const row = rows.find((item) => item.dataset.service === ids[0])!;
+      show('match', ids, row.dataset.match!);
+    } else if (ids.length) {
+      show('match', ids, finder.dataset.many!);
+    } else if (finished) {
+      showNoMatch();
+    } else {
+      // Don't say "no match" while someone is still typing.
+      waiting = setTimeout(showNoMatch, 700);
+    }
+  }
+
+  input.addEventListener('input', () => update(false));
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    update(true);
+    if (!input.value.trim()) return input.focus();
+    input.blur(); // Closes the phone keyboard so the answer can be seen.
+    answer.scrollIntoView({ block: 'nearest' });
+  });
+
+  for (const example of examples) {
+    example.addEventListener('click', () => {
+      input.value = example.textContent!.trim();
+      update(true);
+      answer.scrollIntoView({ block: 'nearest' });
+    });
+  }
+</script>
+
+<style>
+  .finder,
+  .finder__ask {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .finder__ask,
+  .finder__answer {
+    padding: clamp(20px, 4vw, 44px);
+  }
+
+  .finder__ask {
+    gap: 12px;
+    align-content: start;
+  }
+
+  form {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-block: 12px;
+  }
+
+  form > :global(svg) {
+    position: absolute;
+    inset-inline-start: 18px;
+    color: var(--blue);
+    pointer-events: none;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 68px;
+    padding-inline: 54px 72px;
+    border: 1px solid var(--input-border);
+    border-radius: var(--radius-card);
+    background: var(--white);
+    box-shadow: var(--shadow);
+    font-size: 1.0625rem;
+  }
+
+  input::placeholder {
+    color: var(--text-2);
+    opacity: 1;
+  }
+
+  form .button {
+    position: absolute;
+    inset-inline-end: 8px;
+  }
+
+  .finder__label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .example {
+    min-height: 44px;
+    padding: 4px 16px;
+    border: 1px solid var(--input-border);
+    border-radius: 999px;
+    background: var(--white);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+
+  .example:lang(ur) {
+    line-height: 1.95;
+  }
+
+  .example:hover,
+  .example[aria-pressed='true'] {
+    border-color: var(--lavender);
+    background: var(--lavender);
+  }
+
+  .finder__answer {
+    display: grid;
+    gap: 20px;
+    align-content: center;
+    border-block-start: 1px solid var(--card-border);
+  }
+
+  .finder__status {
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  [data-answer='idle'] .finder__status {
+    max-width: 22rem;
+    margin-inline: auto;
+    color: var(--text-2);
+    font-size: 1.0625rem;
+    font-weight: 400;
+    text-align: center;
+  }
+
+  [data-answer='idle'] .finder__services,
+  [data-answer='match'] .finder__icons,
+  [data-answer='none'] .finder__icons {
+    display: none;
+  }
+
+  .finder__icons {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 14px;
+    justify-content: center;
+  }
+
+  .finder__services {
+    display: grid;
+    gap: 22px;
+  }
+
+  .finder__services > li {
+    display: flex;
+    gap: 16px;
+  }
+
+  .finder__services .pills {
+    margin-block-start: 10px;
+  }
+
+  [data-answer='match'] .finder__short,
+  [data-answer='none'] .pills {
+    display: none;
+  }
+
+  [data-answer='none'] .finder__services {
+    gap: 14px;
+  }
+
+  .finder__short {
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+
+  .finder__answer > .button {
+    justify-self: start;
+  }
+
+  /* The smallest phones: give the text the room of the search icon. */
+  @media (max-width: 350px) {
+    form > :global(svg) {
+      display: none;
+    }
+
+    input {
+      padding-inline-start: 16px;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .finder__answer > .button {
+      justify-self: stretch;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .finder {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      min-height: 500px;
+    }
+
+    .finder__ask {
+      align-content: center;
+    }
+
+    .finder__answer {
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--card-border);
+    }
+
+    [data-answer='none'] .finder__services {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,87 @@
+---
+// An app screenshot (the phone frame is part of the picture) with the
+// "sample data" note under it.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { texts, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  image: ImageMetadata;
+  alt: string;
+  /** Width on screen in pixels, on large screens. */
+  width?: number;
+  /** For the first screen only: load straight away. */
+  eager?: boolean;
+  /** Show the whole phone standing out of a lavender panel. */
+  stage?: boolean;
+  /** Show only the top of the phone: the height to keep, as a multiple of its width. */
+  crop?: number;
+}
+
+const { lang, image, alt, width = 290, eager = false, stage = false, crop } = Astro.props;
+const style = `--phone: min(70vw, ${width}px);${crop ? ` --crop: ${crop};` : ''}`;
+---
+
+<figure class:list={['phone', { 'phone--stage': stage, 'phone--crop': crop }]} style={style}>
+  <div class="phone__frame">
+    <Image
+      src={image}
+      alt={alt}
+      widths={[260, 380, 520, 659]}
+      sizes={`min(70vw, ${width}px)`}
+      quality={78}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+    />
+  </div>
+  <figcaption>{texts[lang].sampleNote}</figcaption>
+</figure>
+
+<style>
+  .phone {
+    display: grid;
+    gap: 14px;
+    justify-items: center;
+    margin: 0;
+  }
+
+  .phone__frame {
+    display: grid;
+    justify-items: center;
+    width: 100%;
+  }
+
+  img {
+    width: var(--phone);
+  }
+
+  figcaption {
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  /* The panel is shorter than the phone, so the phone stands out of it. */
+  .phone--stage .phone__frame {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .phone--stage .phone__frame::before {
+    content: '';
+    position: absolute;
+    inset: 9% 0;
+    z-index: -1;
+    border-radius: var(--radius-feature);
+    background: var(--lavender);
+  }
+
+  .phone--crop .phone__frame {
+    align-content: start;
+    height: calc(var(--phone) * var(--crop) + 32px);
+    padding-block-start: 32px;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--lavender);
+  }
+</style>

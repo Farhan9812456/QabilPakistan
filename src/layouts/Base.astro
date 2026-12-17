@@ -1,0 +1,96 @@
+---
+// The frame around every page: head tags, header, footer, launch message.
+import '../styles/global.css';
+import interFont from '../assets/fonts/inter.woff2?url';
+import urduFont from '../assets/fonts/nastaliq-urdu.woff2?url';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import LaunchMessage from '../components/LaunchMessage.astro';
+import { pathFor, texts, type Lang, type PageId } from '../lib/i18n';
+import { email, siteUrl, socialLinks } from '../lib/site';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Leave out for pages without a second language, such as "not found". */
+  page?: PageId;
+  noindex?: boolean;
+}
+
+const { lang, title, description, page, noindex = false } = Astro.props;
+const t = texts[lang];
+const shareImage = `${siteUrl}/share-${lang}.jpg`;
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Qabil',
+  alternateName: 'قابل',
+  slogan: t.tagline,
+  description: t.meta.home.description,
+  areaServed: texts.en.areas.cities.map((name) => ({ '@type': 'City', name })),
+  ...(siteUrl && { url: `${siteUrl}/`, logo: `${siteUrl}/icon-512.png` }),
+  ...(email && { email }),
+  ...(socialLinks.length && { sameAs: socialLinks.map((link) => link.url) }),
+};
+---
+
+<!doctype html>
+<html lang={lang} dir={lang === 'ur' ? 'rtl' : 'ltr'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    {
+      siteUrl && page !== undefined && (
+        <>
+          <link rel="canonical" href={siteUrl + pathFor(lang, page)} />
+          <link rel="alternate" hreflang="en" href={siteUrl + pathFor('en', page)} />
+          <link rel="alternate" hreflang="ur" href={siteUrl + pathFor('ur', page)} />
+          <link rel="alternate" hreflang="x-default" href={siteUrl + pathFor('en', page)} />
+          <meta property="og:url" content={siteUrl + pathFor(lang, page)} />
+        </>
+      )
+    }
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Qabil" />
+    <meta property="og:locale" content={lang === 'ur' ? 'ur_PK' : 'en_GB'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.meta.shareImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href={lang === 'ur' ? urduFont : interFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(organization).replace(/</g, '\\u003c')}
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#content">{t.nav.skip}</a>
+    <Header lang={lang} page={page} />
+    <main id="content">
+      <slot />
+    </main>
+    <Footer lang={lang} page={page} />
+    <LaunchMessage lang={lang} />
+  </body>
+</html>

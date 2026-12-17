@@ -1,0 +1,71 @@
+---
+// One page for both languages: hosts show the same file for any bad address.
+import Base from '../layouts/Base.astro';
+import { pathFor, texts, type Lang } from '../lib/i18n';
+
+const languages: Lang[] = ['en', 'ur'];
+const t = texts.en.notFound;
+---
+
+<Base lang="en" title={`${t.title} | Qabil`} description={t.text} noindex>
+  <div class="container not-found">
+    {
+      languages.map((lang, index) => {
+        const Heading = index === 0 ? 'h1' : 'h2';
+        const text = texts[lang].notFound;
+        return (
+          <section lang={lang} dir={lang === 'ur' ? 'rtl' : 'ltr'}>
+            <Heading>{text.title}</Heading>
+            <p>{text.text}</p>
+            <a class:list={['button', { 'button--outline': index > 0 }]} href={pathFor(lang)}>
+              {text.button}
+            </a>
+          </section>
+        );
+      })
+    }
+  </div>
+</Base>
+
+<style>
+  .not-found {
+    display: grid;
+    gap: 56px;
+    padding-block: var(--section);
+  }
+
+  section {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    justify-items: start;
+  }
+
+  h1,
+  h2 {
+    font-size: var(--h2);
+  }
+
+  /* This page needs the full Urdu font, not only two words. */
+  section[lang='ur'] {
+    font-family: var(--font-urdu) !important;
+    line-height: 2.1;
+  }
+
+  section[lang='ur'] h2 {
+    font-size: 1.75rem;
+    line-height: 1.95;
+    letter-spacing: 0;
+  }
+
+  p {
+    max-width: 30rem;
+    margin-block-end: 8px;
+  }
+
+  @media (min-width: 900px) {
+    .not-found {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

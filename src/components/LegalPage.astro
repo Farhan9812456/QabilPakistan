@@ -1,0 +1,52 @@
+---
+// The shared page for the privacy policy and the terms. The text is in
+// src/i18n/en.ts and src/i18n/ur.ts.
+import Placeholder from './Placeholder.astro';
+import Base from '../layouts/Base.astro';
+import { texts, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  page: 'privacy' | 'terms';
+}
+
+const { lang, page } = Astro.props;
+const t = texts[lang];
+const content = t[page];
+---
+
+<Base
+  lang={lang}
+  page={page}
+  title={t.meta[page].title}
+  description={t.meta[page].description}
+  noindex={content.isPlaceholder}
+>
+  <article class="container reading">
+    <h1>{content.title}</h1>
+    <p class="muted">{content.updated}</p>
+    {
+      content.isPlaceholder && (
+        <Placeholder lang={lang}>
+          <p>{t.placeholderNotice}</p>
+        </Placeholder>
+      )
+    }
+    {
+      content.sections.map((section) => (
+        <section>
+          <h2>{section.title}</h2>
+          {section.text.map((paragraph) =>
+            content.isPlaceholder ? (
+              <Placeholder lang={lang}>
+                <p>{paragraph}</p>
+              </Placeholder>
+            ) : (
+              <p>{paragraph}</p>
+            ),
+          )}
+        </section>
+      ))
+    }
+  </article>
+</Base>

@@ -1,0 +1,90 @@
+---
+import Icon from '../Icon.astro';
+import Phone from '../Phone.astro';
+import StoreButtons from '../StoreButtons.astro';
+import listEn from '../../assets/screens/customer-providers-en.png';
+import homeUr from '../../assets/screens/customer-home-ur.png';
+import { pathFor, texts, type Lang } from '../../lib/i18n';
+import { availability, siteUrl } from '../../lib/site';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = texts[lang];
+const message = siteUrl
+  ? `${t.download.shareText}\n${siteUrl}${pathFor(lang)}`
+  : t.download.shareText;
+---
+
+<section class="section" id="download">
+  <div class="container">
+    <div class="download">
+      <div class="download__text">
+        <h2>{t.download.title}</h2>
+        <p>{t.availability[availability]}</p>
+        <StoreButtons lang={lang} large />
+        <a
+          class="button button--outline"
+          href={`https://wa.me/?text=${encodeURIComponent(message)}`}
+          target="_blank"
+          rel="noopener"
+          data-share={siteUrl ? undefined : message}
+        >
+          <Icon name="share" />
+          <span>{t.download.share} <span class="visually-hidden">{t.store.newTab}</span></span>
+        </a>
+      </div>
+      <Phone
+        lang={lang}
+        image={lang === 'ur' ? homeUr : listEn}
+        alt={t.download.imageAlt}
+        width={290}
+        crop={lang === 'ur' ? 1.32 : 1.44}
+      />
+    </div>
+  </div>
+</section>
+
+<script>
+  // Until siteUrl is filled in, share the address the visitor is on now.
+  const share = document.querySelector<HTMLAnchorElement>('a[data-share]');
+  if (share) {
+    const message = `${share.dataset.share}\n${location.origin}${location.pathname}`;
+    share.href = `https://wa.me/?text=${encodeURIComponent(message)}`;
+  }
+</script>
+
+<style>
+  .download {
+    display: grid;
+    gap: 36px;
+    padding: clamp(28px, 5vw, 64px) clamp(16px, 5vw, 64px) 20px;
+    border-radius: var(--radius-feature);
+    background: var(--lavender);
+  }
+
+  .download__text {
+    display: grid;
+    gap: 18px;
+    align-content: center;
+    justify-items: start;
+  }
+
+  .download__text p {
+    max-width: 30rem;
+    margin-block-end: 6px;
+    font-size: 1.125rem;
+  }
+
+  @media (max-width: 559px) {
+    .download__text {
+      justify-items: stretch;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .download {
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 48px;
+      padding-block: 40px 20px;
+    }
+  }
+</style>

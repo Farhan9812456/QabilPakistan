@@ -1,0 +1,181 @@
+---
+import Phone from '../Phone.astro';
+import chatEn from '../../assets/screens/customer-chat-en.png';
+import chatUr from '../../assets/screens/customer-chat-ur.png';
+import providerEn from '../../assets/screens/provider-jobs-en.png';
+import providerUr from '../../assets/screens/provider-home-ur.png';
+import { texts, type Lang } from '../../lib/i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = texts[lang].how;
+const ur = lang === 'ur';
+const sides = [
+  { id: 'customer', image: ur ? chatUr : chatEn, ...t.customer },
+  { id: 'provider', image: ur ? providerUr : providerEn, ...t.provider },
+];
+---
+
+<section class="section section--soft" id="how-it-works">
+  <div class="container how">
+    <div class="section-head">
+      <h2>{t.title}</h2>
+    </div>
+
+    <fieldset class="switch">
+      <legend class="visually-hidden">{t.switchLabel}</legend>
+      {
+        sides.map(({ id, label }, index) => (
+          <>
+            <input
+              class="visually-hidden"
+              type="radio"
+              name="side"
+              id={`side-${id}`}
+              checked={index === 0}
+            />
+            <label for={`side-${id}`}>{label}</label>
+          </>
+        ))
+      }
+    </fieldset>
+
+    {
+      sides.map(({ id, steps, image, imageAlt }) => (
+        <div class="side appear" data-side={id}>
+          <ol>
+            {steps.map((step, index) => (
+              <li>
+                <span class="tile" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <Phone lang={lang} image={image} alt={imageAlt} width={270} />
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .section-head {
+    margin-block-end: 24px;
+  }
+
+  .switch {
+    position: relative;
+    display: flex;
+    gap: 4px;
+    width: 100%;
+    max-width: 480px;
+    padding: 6px;
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    background: var(--white);
+  }
+
+  label {
+    flex: 1 1 auto;
+    display: grid;
+    place-items: center;
+    min-height: 52px;
+    padding: 4px 6px;
+    border-radius: var(--radius-button);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+
+  label:lang(ur) {
+    line-height: 1.95;
+  }
+
+  label:hover {
+    background: var(--soft);
+  }
+
+  input:checked + label {
+    background: var(--blue);
+    color: var(--white);
+  }
+
+  input:focus-visible + label {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+
+  .side {
+    display: grid;
+    gap: 48px;
+    margin-block-start: 40px;
+  }
+
+  .how:has(#side-customer:checked) [data-side='provider'],
+  .how:has(#side-provider:checked) [data-side='customer'] {
+    display: none;
+  }
+
+  ol {
+    display: grid;
+    gap: 32px;
+    align-content: center;
+  }
+
+  li {
+    display: flex;
+    gap: 18px;
+  }
+
+  li .tile {
+    font-family: var(--font-latin);
+    color: var(--text);
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  li p {
+    margin-block-start: 6px;
+    max-width: 30rem;
+  }
+
+  @media (min-width: 480px) {
+    label {
+      flex-basis: 0;
+      font-size: 1rem;
+    }
+  }
+
+  @media (min-width: 800px) {
+    .side {
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 56px;
+      margin-block-start: 24px;
+    }
+
+    ol {
+      gap: 44px;
+    }
+
+    li {
+      gap: 24px;
+    }
+
+    li h3 {
+      font-size: 1.375rem;
+    }
+
+    li h3:lang(ur) {
+      font-size: 1.25rem;
+    }
+  }
+</style>
